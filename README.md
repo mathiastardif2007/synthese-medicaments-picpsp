@@ -1,5 +1,10 @@
 # Synthèse Pharmacologie & Protocoles — PICPSP 2026 (Soins Médicaux)
 
+> [!TIP]
+> ## [LANCER LE MINI-TEST INTERACTIF (45 QUESTIONS)](https://mathiastardif2007.github.io/synthese-medicaments-picpsp/)
+> **5 questions cliniques par médicament/protocole** — filtrage par thème, mode sprint (10 ou 20 questions), correction immédiate selon les critères du PICPSP 2026 :  
+> **https://mathiastardif2007.github.io/synthese-medicaments-picpsp/**
+
 > **Sources officielles** : *PICPSP 2026 (v2.0)* — Protocoles d'intervention clinique à l'usage des paramédics en soins primaires (MSSS) + présentations du cours (*181-A26-SF* & *181-A36-SF* : *Examens neurologiques*, *APP et soins primaires sujet conscient*, *Dispositif CPAP*, *Fiche de révision Anaphylaxie*, *Annexe I Midazolam*).
 
 ---
