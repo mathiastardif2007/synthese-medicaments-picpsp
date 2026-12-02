@@ -3,80 +3,182 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini-Test Interactif — Médicaments PICPSP 2026</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <title>Quiz PICPSP 2026 — Médicaments & Protocoles (45 questions)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-text: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-text: #1e293b;
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --error: #dc2626;
+      --error-bg: rgba(220, 38, 38, 0.12);
+      --warning: #d97706;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --card: #111827;
+        --border: #1f2937;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --primary: #3b82f6;
+        --primary-text: #ffffff;
+        --secondary: #1f2937;
+        --secondary-text: #e2e8f0;
+        --success: #22c55e;
+        --success-bg: rgba(34, 197, 94, 0.14);
+        --error: #ef4444;
+        --error-bg: rgba(239, 68, 68, 0.14);
+        --warning: #f59e0b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; }
+    .header p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      padding: 5px 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; font-weight: 600;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--secondary); color: var(--secondary-text);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .section-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    }
+    .pill.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .progress-meta {
+      display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px;
+    }
+    .cat-tag { color: var(--primary); font-weight: 700; }
+    .progress-track {
+      width: 100%; height: 8px; border-radius: 999px; background: var(--card);
+      border: 1px solid var(--border); overflow: hidden;
+    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.25s ease; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .q-text { font-size: 1rem; font-weight: 600; line-height: 1.55; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.9rem; cursor: pointer; display: flex; align-items: flex-start; gap: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter {
+      font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px; background: var(--card); border: 1px solid var(--border);
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .feedback {
+      border-radius: 10px; padding: 13px 15px; border: 1px solid var(--border); font-size: 0.86rem;
+    }
+    .feedback-title { font-weight: 700; margin-bottom: 4px; }
+    .feedback-detail { font-size: 0.82rem; line-height: 1.5; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .summary-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .summary-pct { font-size: 1.75rem; font-weight: 800; font-family: ui-monospace, monospace; color: var(--primary); }
+    .breakdown { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .breakdown-item {
+      display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
+      border-radius: 10px; background: var(--bg); border: 1px solid var(--border); font-size: 0.82rem;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 m-0">
-  <div class="max-w-3xl mx-auto space-y-5">
+<body>
+  <div class="container">
 
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
+    <div class="header">
       <div>
-        <h1 class="text-xl font-bold tracking-tight">Mini-Test Interactif — PICPSP 2026</h1>
-        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-          Critères d'inclusion/exclusion, posologies, répétitions et pièges cliniques
-        </p>
+        <h1>Quiz PICPSP 2026 — Médicaments & Protocoles</h1>
+        <p>45 questions cliniques (5 par thème) · Inclusions, exclusions, posologies & pièges</p>
       </div>
-      <div class="flex items-center gap-3 text-xs font-mono tabular-nums">
-        <span id="score-badge" class="px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--card-border)]">
-          Score : 0 / 0
-        </span>
-        <button id="restart-btn" class="px-3 py-1 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer font-sans font-medium">
-          Recommencer
-        </button>
-      </div>
-    </div>
-
-    <!-- Category filter -->
-    <div class="space-y-1.5">
-      <div class="text-xs font-medium text-[var(--muted-foreground)]">Filtrer par médicament / protocole :</div>
-      <div id="category-filters" class="flex flex-wrap gap-1.5"></div>
-    </div>
-
-    <!-- Progress bar -->
-    <div class="space-y-1">
-      <div class="flex justify-between text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
-        <span id="progress-label">Question 1 sur 18</span>
-        <span id="category-badge" class="font-sans font-semibold text-[var(--primary)]"></span>
-      </div>
-      <div class="w-full h-2 rounded-full bg-[var(--card)] border border-[var(--card-border)] overflow-hidden">
-        <div id="progress-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+      <div class="controls">
+        <select id="mode-select" class="btn" title="Longueur de la série">
+          <option value="all">Toutes (selon filtre)</option>
+          <option value="10">Sprint 10 questions (aléatoire)</option>
+          <option value="20">Examen 20 questions (aléatoire)</option>
+        </select>
+        <span id="score-badge" class="badge">Score : 0 / 0</span>
+        <button id="restart-btn" class="btn">Recommencer</button>
       </div>
     </div>
 
-    <!-- Question Card -->
-    <div id="quiz-card" class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5 space-y-4">
-      <div id="question-text" class="text-base font-medium leading-relaxed"></div>
-      <div id="options-list" class="space-y-2.5"></div>
+    <div>
+      <div class="section-label">Filtrer par médicament / protocole :</div>
+      <div id="category-filters" class="pills"></div>
+    </div>
 
-      <!-- Feedback box -->
-      <div id="feedback-box" class="hidden rounded-lg p-3.5 text-sm border space-y-1">
-        <div id="feedback-title" class="font-semibold"></div>
-        <div id="feedback-detail" class="text-xs leading-relaxed opacity-95"></div>
+    <div>
+      <div class="progress-meta">
+        <span id="progress-label">Question 1 sur 45</span>
+        <span id="category-badge" class="cat-tag"></span>
       </div>
-
-      <!-- Navigation -->
-      <div class="flex justify-end pt-2">
-        <button id="next-btn" class="hidden px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-medium hover:opacity-90 cursor-pointer">
-          Question suivante →
-        </button>
+      <div class="progress-track">
+        <div id="progress-bar" class="progress-fill" style="width: 0%"></div>
       </div>
     </div>
 
-    <!-- Summary Card -->
-    <div id="summary-card" class="hidden rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-3">
+    <div id="quiz-card" class="card">
+      <div id="question-text" class="q-text"></div>
+      <div id="options-list" class="options"></div>
+      <div id="feedback-box" class="feedback hidden">
+        <div id="feedback-title" class="feedback-title"></div>
+        <div id="feedback-detail" class="feedback-detail"></div>
+      </div>
+      <div class="card-footer">
+        <span id="hint-text" style="font-size:0.75rem;color:var(--muted);">Sélectionnez une réponse</span>
+        <button id="next-btn" class="btn btn-primary hidden">Question suivante →</button>
+      </div>
+    </div>
+
+    <div id="summary-card" class="card hidden">
+      <div class="summary-header">
         <div>
-          <h2 class="text-lg font-bold">Résultat final</h2>
-          <p id="summary-subtitle" class="text-xs text-[var(--muted-foreground)]"></p>
+          <h2 style="margin:0;font-size:1.15rem;">Résultat final</h2>
+          <p id="summary-subtitle" style="margin:2px 0 0;font-size:0.8rem;color:var(--muted);"></p>
         </div>
-        <div id="summary-percent" class="text-2xl font-bold font-mono tabular-nums text-[var(--primary)]"></div>
+        <div id="summary-percent" class="summary-pct"></div>
       </div>
-      <div id="summary-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
-      <div class="flex justify-end pt-2">
-        <button id="summary-restart-btn" class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-medium hover:opacity-90 cursor-pointer">
-          Refaire ce test
-        </button>
+      <div id="summary-breakdown" class="breakdown"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="summary-restart-btn" class="btn btn-primary">Refaire une série</button>
       </div>
     </div>
 
@@ -84,41 +186,77 @@
 
   <script>
     const QUESTIONS = [
-      // 1. NITROGLYCÉRINE
+      // ================= 1. NITROGLYCÉRINE (5) =================
       {
         cat: "Nitroglycérine",
-        q: "Un homme de 62 ans présente une douleur thoracique constrictive (ischémie probable) avec TAS 124/78 mmHg et FC 112 bpm. Avant de lui donner sa 1re dose de nitroglycérine, que devez-vous vérifier ?",
+        q: "Un homme de 62 ans présente une douleur thoracique constrictive (ischémie probable) avec TAS 124/78 mmHg et FC 112 bpm. Avant sa 1re dose de nitroglycérine, que devez-vous vérifier ?",
         opts: [
           "Rien d'autre : TAS ≥ 100 mmHg, on peut donner 0,4 mg SL immédiatement.",
-          "Obtenir un ECG 12D de qualité acceptable et vérifier la prise de PDE5 (< 48 h) ; la TAS ≥ 110 mmHg est valide car FC est entre 100 et 130 bpm.",
+          "Obtenir un ECG 12D de qualité acceptable et vérifier l'absence de PDE5 (< 48 h) ; la TAS ≥ 110 mmHg est valide car FC entre 100 et 130 bpm.",
           "Ne pas donner de NTG car sa FC est > 100 bpm.",
           "Donner 0,8 mg SL d'emblée puis faire l'ECG 12D."
         ],
         ans: 1,
-        exp: "Règle PICPSP : Toujours obtenir un ECG 12D de qualité acceptable avant la NTG (sauf impossibilité au chevet) et valider l'absence de PDE5 < 48 h. Pour une FC entre 100 et 130 bpm en ischémie cardiaque, le seuil minimal de TAS est ≥ 110 mmHg (ici 124 mmHg → valide)."
+        exp: "Toujours obtenir un ECG 12D de qualité acceptable avant la NTG (sauf impossibilité au chevet) et valider l'absence de PDE5 < 48 h. Pour une FC entre 100 et 130 bpm en ischémie cardiaque, le seuil minimal de TAS est ≥ 110 mmHg."
       },
       {
         cat: "Nitroglycérine",
-        q: "Un patient en OAP (dyspnée cardiaque) avait une TAS initiale de 185/100 mmHg avant la 1re pulvérisation de NTG. Après 2 doses (en dyspnée cardiaque), sa TAS est à 152/88 mmHg, mais sa douleur thoracique ischémique persiste. Que faites-vous ?",
+        q: "Un patient en OAP (dyspnée cardiaque) avait une TAS initiale de 185/100 mmHg avant la 1re pulvérisation de NTG. Après 2 doses, sa TAS est à 152/88 mmHg, mais une douleur thoracique ischémique persiste. Que faites-vous ?",
         opts: [
           "Poursuivre la NTG selon le protocole Dyspnée cardiaque sans limite.",
           "Cesser toute NTG car la chute cumulative est de 33 mmHg (≥ 30 mmHg par rapport à la 1re dose).",
-          "Basculer sur le protocole Ischémie cardiaque et donner une 3e dose car TAS ≥ 100 mmHg.",
-          "Donner une demi-dose de NTG (0,2 mg)."
+          "Basculer sur Ischémie cardiaque et donner une 3e dose car TAS ≥ 100 mmHg.",
+          "Donner une demi-dose de NTG."
         ],
         ans: 1,
-        exp: "Piège classique ! Lorsqu'on bascule de Dyspnée cardiaque à Ischémie cardiaque (TAS < 160), la chute cumulative de TAS (≥ 30 mmHg) se calcule TOUJOURS par rapport à la TAS préadministration de la 1re dose (185 - 152 = 33 mmHg → contre-indication absolue, cesser pour le reste de l'intervention)."
+        exp: "Lorsqu'on bascule de Dyspnée cardiaque à Ischémie cardiaque (TAS < 160), la chute cumulative de TAS (≥ 30 mmHg) se calcule TOUJOURS par rapport à la TAS préadministration de la 1re dose (185 - 152 = 33 mmHg → cesser)."
+      },
+      {
+        cat: "Nitroglycérine",
+        q: "En ischémie cardiaque probable, après combien de doses consécutives sans amélioration des symptômes ischémiques devez-vous cesser la nitroglycérine ?",
+        opts: [
+          "Après 2 doses.",
+          "Après 3 doses.",
+          "Après 4 doses consécutives sans amélioration.",
+          "Il n'y a jamais de limite en ischémie cardiaque."
+        ],
+        ans: 2,
+        exp: "En ischémie cardiaque probable : aucun maximum absolu si amélioration, MAIS cesser l'administration si 4 doses consécutives ont été administrées sans amélioration des symptômes ischémiques."
+      },
+      {
+        cat: "Nitroglycérine",
+        q: "Lequel de ces médicaments pris il y a 24 heures constitue une contre-indication formelle à la nitroglycérine ?",
+        opts: [
+          "Furosémide (LasixMD).",
+          "Tadalafil (CialisMD / AdcircaMD).",
+          "Apixaban (EliquisMD).",
+          "Salbutamol."
+        ],
+        ans: 1,
+        exp: "Les inhibiteurs de la PDE5 (Sildénafil/Viagra/Revatio, Tadalafil/Cialis/Adcirca, Vardénafil/Levitra/Staxyn) pris dans les dernières 48 heures sont une contre-indication absolue à la NTG (risque d'hypotension réfractaire sévère)."
+      },
+      {
+        cat: "Nitroglycérine",
+        q: "Chez un patient présentant une dyspnée d'origine cardiaque avec TAS 178/94 mmHg, FC 96 bpm et état d'éveil « A », quel signe clinique vous CONTRE-INDIQUE le protocole Dyspnée cardiaque ?",
+        opts: [
+          "Crépitants bilatéraux aux bases.",
+          "Tableau clinique d'infection pulmonaire (fièvre/frissons, expectorations jaunâtres/verdâtres, ATB récent).",
+          "Prise régulière de furosémide (Lasix).",
+          "Orthopnée."
+        ],
+        ans: 1,
+        exp: "Le protocole Dyspnée d'origine cardiaque est contre-indiqué en présence d'un tableau clinique d'infection pulmonaire (fièvre/frissons, expectorations jaunâtres ou verdâtres, prise actuelle ou récente d'antibiotiques pour infection pulmonaire)."
       },
 
-      // 2. AAS
+      // ================= 2. AAS (5) =================
       {
         cat: "AAS",
-        q: "Une femme de 58 ans a ressenti une oppression thoracique typique pendant 25 minutes, mais la douleur est complètement disparue à votre arrivée. Elle prend déjà du Coumadin (warfarine) et de l'Aspirine 81 mg/jour. Quelle est la conduite pour l'AAS ?",
+        q: "Une femme de 58 ans a ressenti une oppression thoracique typique pendant 25 minutes, mais la douleur est complètement disparue à votre arrivée. Elle prend déjà du Coumadin et de l'Aspirine 81 mg/jour. Quelle est la conduite pour l'AAS ?",
         opts: [
           "Ne pas donner d'AAS car la douleur est résolue.",
           "Ne pas donner d'AAS car elle prend déjà du Coumadin et de l'aspirine 81 mg.",
           "Administrer 320 mg d'AAS PO (4 comprimés de 80 mg non enrobés à croquer et avaler).",
-          "Administrer seulement 160 mg (2 comprimés) en raison du Coumadin."
+          "Administrer seulement 160 mg en raison du Coumadin."
         ],
         ans: 2,
         exp: "En ischémie cardiaque probable (présente OU disparue), l'AAS 320 mg (4 × 80 mg à croquer et avaler) est indiqué même si les symptômes sont résolus et même si le patient prend déjà des anticoagulants ou des antiplaquettaires."
@@ -133,10 +271,46 @@
           "Douleur thoracique résolue depuis 15 minutes."
         ],
         ans: 1,
-        exp: "L'AVC de novo (Cincinnati positive) est une contre-indication absolue à l'AAS (et à la NTG et à l'ibuprofène) en raison du risque d'aggraver un AVC hémorragique."
+        exp: "L'AVC de novo (Cincinnati positive) est une contre-indication absolue à l'AAS en raison du risque d'aggraver un AVC hémorragique."
+      },
+      {
+        cat: "AAS",
+        q: "Quel délai d'antécédent d'hémorragie digestive contre-indique l'administration d'AAS selon le PICPSP 2026 ?",
+        opts: [
+          "Moins de 48 heures.",
+          "Moins de 7 jours.",
+          "Moins de 4 semaines.",
+          "Moins de 6 mois."
+        ],
+        ans: 2,
+        exp: "Les contre-indications à l'AAS incluent : allergie AAS/AINS, saignement actif, hémorragie digestive < 4 semaines, grossesse ou allaitement, et AVC de novo (Cincinnati +)."
+      },
+      {
+        cat: "AAS",
+        q: "Pourquoi le PICPSP exige-t-il que les comprimés d'AAS 80 mg soient non enrobés, croqués puis avalés ?",
+        opts: [
+          "Pour éviter les nausées.",
+          "Pour atteindre le pic plasmatique (pic d'action) rapidement en 20 à 30 minutes.",
+          "Pour protéger l'œsophage.",
+          "Pour permettre l'absorption sublinguale exclusive."
+        ],
+        ans: 1,
+        exp: "Croquer puis avaler des comprimés non enrobés permet d'atteindre le pic plasmatique (pic d'action antiplaquettaire) en 20 à 30 minutes."
+      },
+      {
+        cat: "AAS",
+        q: "Un patient de 29 ans sans antécédent MCAS présente une douleur décrite comme « un coup de couteau » qui dure depuis 18 heures, mais son ECG 12D montre un IAMEST (« *** IM aigu *** »). Devez-vous envisager l'AAS ?",
+        opts: [
+          "Non, car il a moins de 35 ans et la douleur est non probable.",
+          "Oui, car tout patient de tout âge présentant un IAMEST à l'ECG avec malaise ischémique est inclus (attendre confirmation USC si doute).",
+          "Non, car la douleur dure > 12 heures.",
+          "Seulement de la nitroglycérine."
+        ],
+        ans: 1,
+        exp: "L'inclusion AAS couvre tout adulte présentant un IAMEST à l'ECG. En présence d'un IAMEST suspecté sans tableau probable, le paramédic devrait administrer l'AAS (ou attendre la confirmation USC si doute)."
       },
 
-      // 3. SALBUTAMOL & IPRATROPIUM
+      // ================= 3. SALBUTAMOL & IPRATROPIUM (5) =================
       {
         cat: "Salbutamol / Ipratropium",
         q: "Un garçon de 5 ans (20 kg) présente une crise d'asthme (bronchoconstriction) avec un score de PRAM à 7/12 et une détresse respiratoire. Quel traitement nébulisé administrez-vous ?",
@@ -147,11 +321,11 @@
           "Ipratropium 250 µg seul."
         ],
         ans: 1,
-        exp: "Poids < 25 kg → Salbutamol 2,5 mg. Âge ≥ 1 an avec détresse respiratoire OU PRAM ≥ 6 → ajouter Ipratropium (1 à 11 ans = 250 µg / 1 ml) en concomitance. Débit 6 L/min (volume total 3–6 ml), q 10 min, max 3 doses."
+        exp: "Poids < 25 kg → Salbutamol 2,5 mg. Âge ≥ 1 an avec détresse respiratoire OU PRAM ≥ 6 → ajouter Ipratropium (1 à 11 ans = 250 µg / 1 ml) en concomitance. Débit 6 L/min, q 10 min, max 3 doses."
       },
       {
         cat: "Salbutamol / Ipratropium",
-        q: "Un patient MPOC de 68 ans en bronchoconstriction évolue vers l'insuffisance respiratoire. Comment adaptez-vous la fréquence d'administration du Salbutamol + Ipratropium ?",
+        q: "Un patient MPOC de 68 ans en bronchoconstriction évolue vers l'insuffisance respiratoire. Comment adaptez-vous l'administration du Salbutamol + Ipratropium ?",
         opts: [
           "Espacer aux 15 minutes.",
           "Administrer en continu (sans délai entre les doses) jusqu'à un maximum de 3 doses au total.",
@@ -159,10 +333,46 @@
           "Passer uniquement à l'aérosol doseur."
         ],
         ans: 1,
-        exp: "En contexte d'insuffisance respiratoire, le Salbutamol + Ipratropium s'administrent en continu (sans délai entre les doses) pour un max de 3 doses au total. L'épinéphrine IM en bronchoconstriction est réservée aux asthmatiques < 40 ans sans MCAS."
+        exp: "En contexte d'insuffisance respiratoire, le Salbutamol + Ipratropium s'administrent en continu (sans délai entre les doses) pour un max de 3 doses. L'épinéphrine IM en bronchoconstriction est réservée aux asthmatiques < 40 ans."
+      },
+      {
+        cat: "Salbutamol / Ipratropium",
+        q: "Quel est l'âge minimal pour administrer le Salbutamol vs l'Ipratropium selon le PICPSP 2026 ?",
+        opts: [
+          "Salbutamol ≥ 3 mois ; Ipratropium ≥ 6 mois.",
+          "Salbutamol ≥ 6 mois ; Ipratropium ≥ 1 an.",
+          "Salbutamol ≥ 1 an ; Ipratropium ≥ 12 ans.",
+          "Aucun âge minimal pour les deux."
+        ],
+        ans: 1,
+        exp: "Salbutamol : ≥ 6 mois. Ipratropium : ≥ 1 an (avec détresse/insuffisance respiratoire ou PRAM ≥ 6)."
+      },
+      {
+        cat: "Salbutamol / Ipratropium",
+        q: "Quelle est la contre-indication spécifique à l'Ipratropium (AtroventMD) en dehors de l'allergie ?",
+        opts: [
+          "Hypertension artérielle.",
+          "Glaucome non opéré.",
+          "Diabète de type 1.",
+          "Asthme sévère."
+        ],
+        ans: 1,
+        exp: "L'ipratropium (anticholinergique) est contre-indiqué en cas de glaucome non opéré et d'allergie à l'ipratropium ou aux dérivés de l'atropine."
+      },
+      {
+        cat: "Salbutamol / Ipratropium",
+        q: "Lors d'une nébulisation de Salbutamol, quel volume total de liquide et quel débit d'oxygène devez-vous respecter ?",
+        opts: [
+          "Volume total 1 à 2 ml, débit 15 L/min.",
+          "Volume total minimum 3 ml et maximum 6 ml (diluer avec NaCl/eau stérile au besoin), débit 6 L/min.",
+          "Volume total 10 ml, débit 10 L/min.",
+          "Aucune dilution permise, débit 2 L/min."
+        ],
+        ans: 1,
+        exp: "La nébulisation se fait à un débit de 6 L/min (avec masque médical pour le paramédic) et un volume total entre 3 ml et 6 ml."
       },
 
-      // 4. ÉPINÉPHRINE (IM & NÉB)
+      // ================= 4. ÉPINÉPHRINE (5) =================
       {
         cat: "Épinéphrine",
         q: "Un homme de 28 ans connu pour une allergie aux arachides présente, 20 minutes après un repas, une urticaire généralisée, des crampes abdominales et une hypotension à 84/50 mmHg. Quel est votre traitement prioritaire ?",
@@ -173,22 +383,58 @@
           "Épinéphrine 0,3 mg IM, maximum 2 doses."
         ],
         ans: 1,
-        exp: "Anaphylaxie (contact < 4 h + critère majeur hypotension, ou ≥ 2/4 critères) → Épinéphrine IM immédiate : ≥ 50 kg = 0,5 mg (0,5 ml), aucune contre-indication, aucun maximum, q 5 min (détérioration) ou q 10 min (stagnation). Ne jamais asseoir brusquement (syndrome veine cave vide)."
+        exp: "Anaphylaxie → Épinéphrine IM immédiate : ≥ 50 kg = 0,5 mg (0,5 ml), aucune contre-indication, aucun maximum, q 5 min (détérioration) ou q 10 min (stagnation). Maintenir en décubitus dorsal (éviter le syndrome de la veine cave vide)."
       },
       {
         cat: "Épinéphrine",
         q: "Un enfant de 3 ans présente une dyspnée laryngée avec stridor au repos et tirage (détresse respiratoire), sans notion de corps étranger ni d'anaphylaxie. Quelle est la posologie de l'épinéphrine nébulisée ?",
         opts: [
-          "2,5 mg (2,5 ml) diluée dans 3 ml de NaCl, répétable q 10 min.",
+          "2,5 mg diluée dans 3 ml de NaCl, répétable q 10 min.",
           "5 mg (5 ml) non diluée en nébulisation à 6 L/min, dose unique (aucune répétition).",
           "0,15 mg en nébulisation.",
           "Contre-indiquée avant 4 ans."
         ],
         ans: 1,
-        exp: "Dyspnée laryngée avec stridor + détresse/insuffisance respiratoire + ≥ 3 mois : Épinéphrine nébulisée 5 mg (5 ml) NON diluée, dose unique. Contre-indications : suspicion de corps étranger (OVRS) ou tachycardie > 150 bpm chez l'adulte."
+        exp: "Dyspnée laryngée avec stridor + détresse/insuffisance respiratoire + ≥ 3 mois : Épinéphrine nébulisée 5 mg (5 ml) NON diluée, dose unique."
+      },
+      {
+        cat: "Épinéphrine",
+        q: "Une patiente de 22 ans asthmatique (sans MCAS) présente une bronchoconstriction avec détresse respiratoire réfractaire (seul critère d'insuffisance respiratoire). Quand pouvez-vous administrer l'épinéphrine IM ?",
+        opts: [
+          "Dès la 1re minute avant le salbutamol.",
+          "Uniquement après trois traitements de salbutamol/ipratropium.",
+          "Jamais dans l'asthme.",
+          "Seulement si elle a > 40 ans."
+        ],
+        ans: 1,
+        exp: "En bronchoconstriction chez l'asthmatique < 40 ans sans MCAS : si le seul élément indiquant une insuffisance respiratoire est la détresse respiratoire réfractaire aux traitements, considérer l'épinéphrine IM (dose unique) uniquement après 3 traitements de salbutamol/ipratropium."
+      },
+      {
+        cat: "Épinéphrine",
+        q: "Dans lequel de ces scénarios l'histoire est-elle EXCLUE du protocole Anaphylaxie ?",
+        opts: [
+          "Anaphylaxie documentée il y a 14 heures avec réapparition des symptômes (réaction biphasique).",
+          "Simple inhalation de poils de chat chez un patient asthmatique connu causant un bronchospasme isolé.",
+          "Anaphylaxie d'effort chez un patient connu pour cette condition.",
+          "Épisode chez un patient connu pour anaphylaxie idiopathique sans déclencheur identifié."
+        ],
+        ans: 1,
+        exp: "Sauf cas rarissime, la simple inhalation d'un allergène courant de l'asthme (poils, pollen, poussière) chez un asthmatique relève du protocole Bronchoconstriction, pas Anaphylaxie. De même, une allergie retardée sur plusieurs jours consécutifs d'antibiotique est exclue."
+      },
+      {
+        cat: "Épinéphrine",
+        q: "Vous arrivez sur un patient en ACR suite à une piqûre de guêpe, et un témoin a déjà administré 2 EpiPenMD avant votre arrivée. Que faites-vous pour l'épinéphrine ?",
+        opts: [
+          "Ne rien donner car il a déjà reçu 2 doses.",
+          "Administrer une dose unique d'épinéphrine IM dès que possible sans interrompre ni retarder la RCR avec ventilation.",
+          "Donner 5 mg d'épinéphrine nébulisée.",
+          "Attendre le retour à la circulation spontanée."
+        ],
+        ans: 1,
+        exp: "En contexte d'anaphylaxie avec ACR (tout âge) : administrer une dose unique d'épinéphrine IM dès que possible sans interrompre/retarder la RCR, peu importe si des doses ont été reçues avant l'ACR."
       },
 
-      // 5. NALOXONE
+      // ================= 5. NALOXONE (5) =================
       {
         cat: "Naloxone",
         q: "Vous intervenez auprès d'un patient à « P » avec une FR à 6/min (hypoventilation) suite à une consommation probable d'opioïdes de rue (aucune dose reçue avant votre arrivée). Quelle dose de Naloxone administrez-vous ?",
@@ -199,7 +445,7 @@
           "4 mg IM."
         ],
         ans: 1,
-        exp: "Intoxication aux opioïdes (autre qu'ordonnance régulière ou fentanyl du PSP) avec P-U + bradypnée/hypoventilation → 0,8 mg (0,8 ml) IM q 3 min pour les 3 premières doses, puis 2 mg (2 ml) à la 4e dose."
+        exp: "Intoxication aux opioïdes (autre qu'ordonnance régulière ou fentanyl PSP) avec P-U + bradypnée/hypoventilation → 0,8 mg (0,8 ml) IM q 3 min pour les 3 premières doses, puis 2 mg (2 ml) à la 4e dose."
       },
       {
         cat: "Naloxone",
@@ -211,21 +457,57 @@
           "Administrer Naloxone 2 mg IM."
         ],
         ans: 1,
-        exp: "En contexte d'administration de Fentanyl par le PSP (ou d'opioïdes d'ordonnance), les critères sont : bradypnée avec hypoventilation OU Richmond de -3 à -5. La dose prudente est de 0,4 mg IM (pour éviter un sevrage brutal)."
+        exp: "Post-Fentanyl PSP (ou opioïdes d'ordonnance) : les critères sont bradypnée avec hypoventilation OU Richmond de -3 à -5. La dose est de 0,4 mg IM pour éviter un sevrage brutal."
       },
-
-      // 6. AVC & CINCINNATI
       {
-        cat: "AVC / Cincinnati",
-        q: "Une patiente de 74 ans s'est réveillée à 7 h 00 avec un affaissement facial droit et une dysarthrie (Cincinnati 2/3). Il est 7 h 30, elle est à « A », sa glycémie est à 5,2 mmol/L et son niveau de soins est A. Comment évaluez-vous le délai pour la reperfusion cérébrale ?",
+        cat: "Naloxone",
+        q: "Un patient a reçu 1 dose de NarcanMD nasal 4 mg par les policiers avant votre arrivée, et il est toujours à « U » avec bradypnée à 5/min. Quelle posologie appliquez-vous ?",
         opts: [
-          "Elle est exclue car l'heure exacte du début pendant le sommeil est inconnue.",
-          "En wake-up stroke, l'heure du début est considérée comme le moment où les S/S ont été identifiés (7 h 00) → délai < 5 h, elle est admissible.",
-          "Le délai maximal est de 2 heures.",
-          "Il faut d'abord lui donner de l'AAS 320 mg."
+          "0,8 mg IM q 3 min.",
+          "2 mg IM toutes les 3 minutes pour un maximum de 3 doses (incluant les doses des PI/PR).",
+          "0,4 mg IM.",
+          "Ne plus administrer de naloxone."
         ],
         ans: 1,
-        exp: "PICPSP (p. 76) : Si l'heure du début est inconnue ou constatée au réveil (wake-up stroke), l'heure du début est considérée comme le moment où les S/S ont été identifiés. Délai < 5 h, adulte, A ou V, glycémie ≥ 3,0 mmol/L, pas en fin de vie/D → admissible !"
+        exp: "Si le patient a reçu une ou plusieurs doses de ≥ 4 mg IN (haute concentration) avant l'arrivée, administrer 2 mg IM toutes les 3 minutes pour un maximum de 3 doses (incluant PI/PR)."
+      },
+      {
+        cat: "Naloxone",
+        q: "Un patient traité avec succès par Naloxone retrouve un état d'éveil normal, puis 40 minutes plus tard en transport il redevient à « P » avec hypoventilation. Comment reprenez-vous le protocole ?",
+        opts: [
+          "Donner directement 2 mg IM.",
+          "Recommencer l'administration depuis le dosage initial (car la durée d'action diminue dès 30 minutes).",
+          "Ne pas répéter, il faut intuber immédiatement.",
+          "Donner une demi-dose."
+        ],
+        ans: 1,
+        exp: "La durée d'action de la naloxone diminue dès 30 minutes et est souvent inférieure à celle des opioïdes. Après 30 minutes, si les conditions réapparaissent, répéter depuis le dosage initial."
+      },
+      {
+        cat: "Naloxone",
+        q: "Quelle complication survenant DURANT le traitement constitue une contre-indication à poursuivre la naloxone ?",
+        opts: [
+          "Nausées.",
+          "Apparition de convulsions durant le traitement.",
+          "Agitation légère.",
+          "Tachycardie à 115 bpm."
+        ],
+        ans: 1,
+        exp: "Les deux contre-indications listées sur la fiche Naloxone sont : anaphylaxie à la naloxone et apparition de convulsions durant le traitement (et si déjà intubé, sauf ACR/hypotension)."
+      },
+
+      // ================= 6. AVC & CINCINNATI (5) =================
+      {
+        cat: "AVC / Cincinnati",
+        q: "Une patiente de 74 ans s'est réveillée à 7 h 00 avec un affaissement facial droit et une dysarthrie (Cincinnati 2/3). Il est 7 h 30, elle est à « A », glycémie 5,2 mmol/L, niveau de soins A. Est-elle admissible à la reperfusion cérébrale ?",
+        opts: [
+          "Non, car l'heure exacte du début pendant le sommeil est inconnue.",
+          "Oui : en wake-up stroke, l'heure du début est considérée comme le moment où les S/S ont été identifiés (7 h 00) → délai < 5 h.",
+          "Non, car le délai maximal est de 2 heures.",
+          "Seulement après avoir reçu de l'AAS 320 mg."
+        ],
+        ans: 1,
+        exp: "Si l'heure du début est inconnue ou constatée au réveil (wake-up stroke), l'heure du début est considérée comme le moment où les S/S ont été identifiés. Délai < 5 h, adulte, A-V, glycémie ≥ 3,0 mmol/L, pas en fin de vie/D → admissible !"
       },
       {
         cat: "AVC / Cincinnati",
@@ -234,28 +516,64 @@
           "Installer une CPAP à 15 L/min.",
           "Élever la tête de la civière à 30° (et viser ETCO₂ 35 mmHg si intubé).",
           "Mettre en position de Trendelenburg.",
-          "Administrer de la nitroglycérine pour baisser la PIC."
+          "Administrer de la nitroglycérine."
         ],
         ans: 1,
-        exp: "En présence d'↑ de la PIC sans hypotension : élever la tête de la civière à 30° et viser une ETCO₂ à 35 mmHg si intubé (sans hypoventiler). La CPAP est contre-indiquée si AVC avec signes d'↑ de la PIC."
+        exp: "En présence d'↑ de la PIC sans hypotension : élever la tête de la civière à 30° et viser ETCO₂ à 35 mmHg si intubé (sans hypoventiler). La CPAP est contre-indiquée si AVC avec signes d'↑ de la PIC."
+      },
+      {
+        cat: "AVC / Cincinnati",
+        q: "Quelle est la valeur seuil minimale de glycémie requise pour qu'un patient soit admissible à la reperfusion cérébrale selon l'Appendice du protocole AVC aigu ?",
+        opts: [
+          "≥ 4,0 mmol/L.",
+          "≥ 3,0 mmol/L.",
+          "≥ 2,8 mmol/L.",
+          "≥ 5,0 mmol/L."
+        ],
+        ans: 1,
+        exp: "Attention à la distinction : on traite l'hypoglycémie dès < 4,0 mmol/L, mais le critère d'admissibilité à la reperfusion cérébrale exige une glycémie ≥ 3,0 mmol/L !"
+      },
+      {
+        cat: "AVC / Cincinnati",
+        q: "Combien de critères sur 3 doivent être anormaux pour que l'échelle de Cincinnati soit considérée POSITIVE ?",
+        opts: [
+          "Au moins 2 sur 3.",
+          "Au moins 1 sur 3.",
+          "Les 3 sur 3 obligatoirement.",
+          "Cela dépend de l'âge du patient."
+        ],
+        ans: 1,
+        exp: "Si un seul des 3 tests (affaissement facial, affaissement d'un bras, parole) est positif (score ≥ 1/3), l'échelle de Cincinnati est positive et un AVC doit être envisagé (en tenant compte du contexte si trouble isolé de la parole)."
+      },
+      {
+        cat: "AVC / Cincinnati",
+        q: "Quel niveau de soins EXCLUT un patient de l'admissibilité à la reperfusion cérébrale ?",
+        opts: [
+          "Niveau A.",
+          "Niveau B.",
+          "Niveau C.",
+          "Niveau D (ou soins de fin de vie)."
+        ],
+        ans: 3,
+        exp: "Un patient en soins de fin de vie ou au niveau de soins D est exclu de l'admissibilité à la reperfusion cérébrale."
       },
 
-      // 7. GLYCÉMIE / GLUCAGON / BAQSIMI / SOL GLUC
+      // ================= 7. GLYCÉMIE / GLUCAGON / BAQSIMI (5) =================
       {
         cat: "Glycémie / Glucagon",
-        q: "Un patient diabétique de 35 ans est confus et incapable d'avaler sécuritairement. Sa glycémie capillaire est à 2,6 mmol/L et il porte une pompe à insuline. Quelle est la séquence correcte ?",
+        q: "Un patient diabétique de 35 ans est confus (incapable PO), glycémie à 2,6 mmol/L, et porte une pompe à insuline. Quelle est la séquence correcte ?",
         opts: [
           "Lui faire boire 125 ml de jus lentement, puis laisser la pompe active.",
-          "Mettre sa pompe à insuline sur pause/arrêt (ou déconnecter) et administrer Baqsimi 3 mg IN (prioritaire ≥ 4 ans) ou Glucagon 1 mg IM.",
+          "Mettre la pompe à insuline sur pause/arrêt (ou déconnecter) et administrer Baqsimi 3 mg IN (prioritaire ≥ 4 ans) ou Glucagon 1 mg IM.",
           "Administrer Glucagon 0,5 mg IM uniquement.",
           "Attendre 15 minutes et reprendre la glycémie."
         ],
         ans: 1,
-        exp: "Glycémie < 4,0 mmol/L + incapacité PO (confusion) : mettre la pompe à insuline sur pause/arrêt (ou déconnecter tubulure/retirer cathéter SC) et administrer Baqsimi 3 mg IN (à favoriser dès ≥ 4 ans) ou Glucagon 1 mg IM (≥ 25 kg). Dès qu'il est capable PO, donner des glucides PO."
+        exp: "Glycémie < 4,0 mmol/L + incapacité PO : mettre la pompe à insuline sur pause/arrêt (ou déconnecter tubulure/retirer cathéter SC) et administrer Baqsimi 3 mg IN (prioritaire ≥ 4 ans) ou Glucagon 1 mg IM (≥ 25 kg)."
       },
       {
         cat: "Glycémie / Glucagon",
-        q: "Un patient alerte et collaborant a une glycémie à 3,4 mmol/L. Après combien de doses de solution glucosée PO (≥ 15 g) devez-vous passer au Glucagon / Baqsimi si la glycémie reste < 4,0 mmol/L ?",
+        q: "Un patient alerte a une glycémie à 3,4 mmol/L. Après combien de doses de solution glucosée PO (≥ 15 g) devez-vous passer au Glucagon / Baqsimi si la glycémie reste < 4,0 mmol/L ?",
         opts: [
           "Après 1 seule dose.",
           "15 minutes après la 2e dose de solution glucosée PO.",
@@ -263,10 +581,46 @@
           "Jamais tant qu'il est conscient."
         ],
         ans: 1,
-        exp: "Protocole Hypoglycémie : si capable PO, administrer une solution glucosée PO q 15 min à deux reprises. Si la glycémie est toujours < 4,0 mmol/L 15 minutes après la 2e dose PO, administrer Glucagon IN (Baqsimi) ou IM."
+        exp: "Si capable PO : solution glucosée PO q 15 min (à 2 reprises). Si glycémie toujours < 4,0 mmol/L 15 minutes après la 2e dose PO → administrer Glucagon IN (Baqsimi) ou IM."
+      },
+      {
+        cat: "Glycémie / Glucagon",
+        q: "Quelle est la posologie du Glucagon IM chez un enfant de 3 ans pesant 15 kg en hypoglycémie (< 4,0 mmol/L) incapable de prendre PO ?",
+        opts: [
+          "Baqsimi 3 mg IN.",
+          "Glucagon 0,5 mg (0,5 ml) IM.",
+          "Glucagon 1 mg (1 ml) IM.",
+          "Glucagon 0,15 mg IM."
+        ],
+        ans: 1,
+        exp: "Baqsimi est indiqué à partir de ≥ 4 ans. Chez un enfant < 4 ans (et < 25 kg), on administre le Glucagon IM à raison de 0,5 mg (0,5 ml) (≥ 25 kg = 1 mg / 1 ml)."
+      },
+      {
+        cat: "Glycémie / Glucagon",
+        q: "Quelle classe de médicament prise par le patient peut masquer les signes adrénergiques d'hypoglycémie (tachycardie, tremblements) et mener subitement au coma ?",
+        opts: [
+          "Les statines.",
+          "Les bêta-bloquants.",
+          "Les IPP (pantoprazole).",
+          "Les antibiotiques."
+        ],
+        ans: 1,
+        exp: "Vue en cours (Examens neurologiques) : les bêta-bloquants masquent les signes adrénergiques d'hypoglycémie ; le patient peut donc présenter une altération de conscience ou un coma subit sans signes précurseurs."
+      },
+      {
+        cat: "Glycémie / Glucagon",
+        q: "Quelle est l'unique contre-indication mentionnée sur la fiche Glucagon du PICPSP 2026 ?",
+        opts: [
+          "Hypertension artérielle.",
+          "Anaphylaxie au latex (à considérer seulement pour le GlucaGenMD).",
+          "Âge > 70 ans.",
+          "Diabète de type 2."
+        ],
+        ans: 1,
+        exp: "L'anaphylaxie au latex (à considérer uniquement pour la fiole/seringue de GlucaGenMD) est la contre-indication listée sur la fiche Glucagon."
       },
 
-      // 8. MIDAZOLAM
+      // ================= 8. MIDAZOLAM (5) =================
       {
         cat: "Midazolam",
         q: "Un patient de 76 ans (80 kg) fait des convulsions tonico-cloniques généralisées actives depuis 6 minutes. Quelle est la posologie initiale de Midazolam ?",
@@ -277,33 +631,69 @@
           "0,2 mg/kg = 16 mg IM."
         ],
         ans: 1,
-        exp: "Piège classique ! Pour le Midazolam, chez les patients ≥ 70 ans, l'ÂGE prime sur le poids : dose initiale = 5 mg (1 ml) et dose additionnelle après 10 min = 2,5 mg (0,5 ml). Max 2 doses au total."
+        exp: "Pour le Midazolam, chez les patients ≥ 70 ans, l'ÂGE prime sur le poids : dose initiale = 5 mg (1 ml) et dose additionnelle après 10 min = 2,5 mg (0,5 ml)."
       },
       {
         cat: "Midazolam",
-        q: "À votre arrivée auprès d'un patient de 30 ans (70 kg) en convulsions tonico-cloniques généralisées, sa mère vous dit lui avoir donné son Diastat (diazépam) il y a 4 minutes. Que faites-vous ?",
+        q: "À votre arrivée auprès d'un patient de 30 ans (70 kg) en convulsions généralisées, sa mère vous dit lui avoir donné son Diastat (diazépam) il y a 4 minutes. Que faites-vous ?",
         opts: [
           "Administrer Midazolam 10 mg IM immédiatement.",
           "Assurer les VRS de base et attendre qu'un délai de 10 minutes se soit écoulé depuis la dose de la mère avant de donner le Midazolam.",
-          "Donner seulement 5 mg de Midazolam immédiatement.",
+          "Donner seulement 5 mg immédiatement.",
           "Ne jamais donner de Midazolam après du diazépam."
         ],
         ans: 1,
-        exp: "Si une benzodiazépine (diazépam ou midazolam) a été administrée par un proche avant l'arrivée, il faut s'assurer qu'un délai de 10 minutes s'est écoulé avant d'administrer la 1re dose de Midazolam."
+        exp: "Si un anticonvulsivant de type benzodiazépine (diazépam ou midazolam) a été administré par un proche avant l'arrivée, s'assurer qu'un délai de 10 minutes s'est écoulé avant la 1re dose de Midazolam."
+      },
+      {
+        cat: "Midazolam",
+        q: "Combien de temps dure l'application de l'aimant devant un stimulateur du nerf vague (VNS), à quel intervalle et pour combien de tentatives max ?",
+        opts: [
+          "10 s, q 5 min, max 2 tentatives.",
+          "3 s, toutes les 3 minutes, max 3 tentatives (ne pas laisser l'aimant > 60 s !).",
+          "60 s en continu.",
+          "1 s, une seule tentative."
+        ],
+        ans: 1,
+        exp: "Règle des 3 : passer l'aimant pendant 3 secondes, toutes les 3 minutes, maximum 3 tentatives. Ne jamais laisser l'aimant > 60 secondes sur le boîtier (cela le désactiverait). Le Midazolam peut être donné en concomitance."
+      },
+      {
+        cat: "Midazolam",
+        q: "Vous devez administrer 10 mg (2 ml) de Midazolam par voie intranasale (IN) à un adulte de 35 ans. Comment procédez-vous ?",
+        opts: [
+          "Injecter les 2 ml d'un coup dans la même narine.",
+          "Diviser à parts égales : 1 ml dans chaque narine (max 1 ml/narine/dose) en comblant l'espace mort de l'atomiseur.",
+          "Diluer dans 5 ml de NaCl.",
+          "La voie IN est interdite chez l'adulte."
+        ],
+        ans: 1,
+        exp: "Principes généraux IN : maximum 1 ml par narine par dose. Pour toute dose > 0,5 ml, diviser à parts égales dans les deux narines (ici 1 ml + 1 ml) et combler l'espace mort."
+      },
+      {
+        cat: "Midazolam",
+        q: "Après l'arrêt des convulsions suite au Midazolam, pendant combien de temps devez-vous maintenir les méthodes de base des voies respiratoires avant d'envisager l'intubation ?",
+        opts: [
+          "3 minutes.",
+          "5 minutes.",
+          "15 minutes après l'arrêt des convulsions.",
+          "30 minutes."
+        ],
+        ans: 2,
+        exp: "Protocole Convulsions : appliquer les méthodes de base de gestion des VRS jusqu'à 15 minutes après l'arrêt des convulsions suite au Midazolam ; après ce délai, évaluer l'intubation si insuffisance respiratoire."
       },
 
-      // 9. ANALGÉSIE / FIÈVRE / ONDANSÉTRON
+      // ================= 9. ANALGÉSIE / FIÈVRE / ONDANSÉTRON (5) =================
       {
         cat: "Analgésie / Fièvre / Zofran",
-        q: "Un patient alerte de 45 ans (80 kg) souffre d'une douleur sévère à 8/10 suite à une fracture isolée de la cheville (TAS 130/80, FR 18). Quelle affirmation est VRAIE concernant l'analgésie ?",
+        q: "Un patient alerte de 45 ans (80 kg) souffre d'une douleur sévère à 8/10 suite à une fracture de cheville (TAS 130/80, FR 18). Quelle affirmation est VRAIE ?",
         opts: [
-          "Il faut choisir une seule molécule : soit Tylenol, soit Advil, soit Fentanyl.",
+          "Il faut choisir une seule molécule : Tylenol, Advil ou Fentanyl.",
           "On peut combiner Acétaminophène 975 mg PO + Ibuprofène 400 mg PO + Fentanyl IN/IM (calculateur MSSS + double vérification) après consentement explicite.",
-          "Le Fentanyl ne nécessite pas de consentement explicite ni de calculateur si le patient a ≥ 14 ans.",
+          "Le Fentanyl ne nécessite pas de consentement explicite ni de calculateur chez l'adulte.",
           "L'Ibuprofène est contre-indiqué en fracture."
         ],
         ans: 1,
-        exp: "Approche multimodale (coanalgésie) recommandée ! Acétaminophène (≥ 75 kg = 975 mg) + Ibuprofène (≥ 40 kg = 400 mg) + Fentanyl (≥ 4 ans, A, ≥ 7/10) avec calculateur MSSS et double vérification 2 TAP. Consentement explicite obligatoire pour ces molécules."
+        exp: "Approche multimodale (coanalgésie) recommandée : Acétaminophène (≥ 75 kg = 975 mg) + Ibuprofène (≥ 40 kg = 400 mg) + Fentanyl (≥ 4 ans, A, ≥ 7/10) avec calculateur MSSS et double vérification 2 TAP. Consentement explicite obligatoire."
       },
       {
         cat: "Analgésie / Fièvre / Zofran",
@@ -315,7 +705,43 @@
           "Vomissements répétés (≥ 2) sans diarrhée."
         ],
         ans: 1,
-        exp: "Ondansétron (≥ 6 mois et ≥ 8 kg, ≥ 2 vomissements) : contre-indiqué si allergie, histoire d'arythmie maligne (QT long, torsade de pointe, syncope inexpliquée, malformation cardiaque), intoxication médicamenteuse, ou grossesse/allaitement."
+        exp: "Ondansétron (≥ 6 mois et ≥ 8 kg, ≥ 2 vomissements) : CI si allergie, histoire d'arythmie maligne (QT long, torsade de pointe, syncope inexpliquée, malformation cardiaque), intoxication médicamenteuse, ou grossesse/allaitement."
+      },
+      {
+        cat: "Analgésie / Fièvre / Zofran",
+        q: "Un patient de 55 ans présente une douleur sévère à 8/10, mais sa plainte principale est une CÉPHALÉE intense subite. Pouvez-vous lui administrer du Fentanyl ?",
+        opts: [
+          "Oui, à 1,5 µg/kg.",
+          "Non, la céphalée comme plainte principale est une contre-indication ABSOLUE au Fentanyl.",
+          "Oui, avec autorisation de l'USC.",
+          "Oui, seulement par voie IM."
+        ],
+        ans: 1,
+        exp: "Contre-indications ABSOLUES du Fentanyl : âge 0–3 ans, allergie, TAS < 100 mmHg (péd. < 70 + 2×âge), FR < 12/min (péd. < 15), état V-P-U, et céphalée comme plainte principale."
+      },
+      {
+        cat: "Analgésie / Fièvre / Zofran",
+        q: "Lequel de ces patients NE PEUT PAS recevoir d'Ibuprofène (AdvilMD) ?",
+        opts: [
+          "Patient de 25 ans avec entorse sévère et douleur à 6/10.",
+          "Patient de 68 ans, OU patient avec TAS > 180 mmHg, OU patient avec traumatisme crânien cérébral (TCC).",
+          "Enfant de 4 ans fébrile ayant pris du Tylenol il y a 2 heures.",
+          "Patient prenant de l'AAS 80 mg 1 fois par jour."
+        ],
+        ans: 1,
+        exp: "Ibuprofène : limité aux 6 mois à < 65 ans. Exclusions clés : TAS > 180 mmHg, TCC, AVC aigu, ischémie cardiaque, grossesse, varicelle active, coagulopathie/anticoagulants (sauf AAS 80 mg die), maladie hépatique/rénale/cardiaque/ulcère."
+      },
+      {
+        cat: "Analgésie / Fièvre / Zofran",
+        q: "Un enfant de 10 ans (32 kg) présente une douleur sévère à 8/10 (alerte, TAS 105, FR 20). Quelle est la règle particulière pour le Fentanyl chez un patient de 4 à 13 ans ?",
+        opts: [
+          "C'est une contre-indication absolue avant 14 ans.",
+          "C'est une contre-indication RELATIVE (projet pilote) : il faut obligatoirement appeler l'USC pour autorisation avant de préparer la dose.",
+          "On peut l'administrer de façon autonome avec le calculateur MSSS.",
+          "On donne la moitié de la dose sans appeler l'USC."
+        ],
+        ans: 1,
+        exp: "Les 3 contre-indications RELATIVES du Fentanyl (appel obligatoire à l'USC avant de préparer la dose) sont : âge 4–13 ans (projet pilote), prise d'opioïdes ≤ 4 heures, et femme enceinte en travail."
       }
     ];
 
@@ -329,6 +755,7 @@
 
     const els = {
       filters: document.getElementById("category-filters"),
+      modeSelect: document.getElementById("mode-select"),
       scoreBadge: document.getElementById("score-badge"),
       progressLabel: document.getElementById("progress-label"),
       categoryBadge: document.getElementById("category-badge"),
@@ -339,6 +766,7 @@
       feedbackBox: document.getElementById("feedback-box"),
       feedbackTitle: document.getElementById("feedback-title"),
       feedbackDetail: document.getElementById("feedback-detail"),
+      hintText: document.getElementById("hint-text"),
       nextBtn: document.getElementById("next-btn"),
       restartBtn: document.getElementById("restart-btn"),
       summaryCard: document.getElementById("summary-card"),
@@ -348,15 +776,21 @@
       summaryRestartBtn: document.getElementById("summary-restart-btn")
     };
 
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
     function renderFilters() {
       els.filters.innerHTML = "";
       categories.forEach(cat => {
         const btn = document.createElement("button");
-        const isActive = cat === activeCategory;
         btn.textContent = cat;
-        btn.className = isActive
-          ? "px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
-          : "px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer";
+        btn.className = cat === activeCategory ? "pill active" : "pill";
         btn.onclick = () => {
           activeCategory = cat;
           startQuiz();
@@ -366,7 +800,12 @@
     }
 
     function startQuiz() {
-      filtered = activeCategory === "Tous" ? [...QUESTIONS] : QUESTIONS.filter(q => q.cat === activeCategory);
+      let pool = activeCategory === "Tous" ? [...QUESTIONS] : QUESTIONS.filter(q => q.cat === activeCategory);
+      const mode = els.modeSelect.value;
+      if (mode === "10" || mode === "20") {
+        pool = shuffle(pool).slice(0, Math.min(Number(mode), pool.length));
+      }
+      filtered = pool;
       idx = 0;
       score = 0;
       resultsByCat = {};
@@ -382,17 +821,18 @@
       els.scoreBadge.textContent = `Score : ${score} / ${idx}`;
       els.progressLabel.textContent = `Question ${idx + 1} sur ${filtered.length}`;
       els.categoryBadge.textContent = q.cat;
-      els.progressBar.style.width = `${((idx) / filtered.length) * 100}%`;
+      els.progressBar.style.width = `${(idx / filtered.length) * 100}%`;
       els.questionText.textContent = q.q;
       els.feedbackBox.classList.add("hidden");
       els.nextBtn.classList.add("hidden");
+      els.hintText.classList.remove("hidden");
       els.nextBtn.textContent = idx === filtered.length - 1 ? "Voir le résultat →" : "Question suivante →";
 
       els.optionsList.innerHTML = "";
       q.opts.forEach((opt, i) => {
         const btn = document.createElement("button");
-        btn.className = "w-full text-left px-3.5 py-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--background)] hover:border-[var(--primary)] text-sm transition-colors cursor-pointer flex items-start gap-2.5";
-        btn.innerHTML = `<span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] shrink-0 mt-0.5">${String.fromCharCode(65 + i)}</span><span>${opt}</span>`;
+        btn.className = "opt-btn";
+        btn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65 + i)}</span><span>${opt}</span>`;
         btn.onclick = () => selectOption(i);
         els.optionsList.appendChild(btn);
       });
@@ -414,28 +854,28 @@
 
       const btns = els.optionsList.querySelectorAll("button");
       btns.forEach((btn, i) => {
-        btn.classList.remove("cursor-pointer", "hover:border-[var(--primary)]");
         btn.disabled = true;
         if (i === q.ans) {
           btn.style.borderColor = "var(--success)";
-          btn.style.backgroundColor = "color-mix(in srgb, var(--success) 14%, transparent)";
+          btn.style.backgroundColor = "var(--success-bg)";
         } else if (i === chosen && !isCorrect) {
           btn.style.borderColor = "var(--error)";
-          btn.style.backgroundColor = "color-mix(in srgb, var(--error) 14%, transparent)";
+          btn.style.backgroundColor = "var(--error-bg)";
         } else {
-          btn.style.opacity = "0.6";
+          btn.style.opacity = "0.58";
         }
       });
 
       els.feedbackBox.classList.remove("hidden");
+      els.hintText.classList.add("hidden");
       if (isCorrect) {
         els.feedbackBox.style.borderColor = "var(--success)";
-        els.feedbackBox.style.backgroundColor = "color-mix(in srgb, var(--success) 10%, transparent)";
+        els.feedbackBox.style.backgroundColor = "var(--success-bg)";
         els.feedbackTitle.textContent = "✓ Bonne réponse !";
         els.feedbackTitle.style.color = "var(--success)";
       } else {
         els.feedbackBox.style.borderColor = "var(--error)";
-        els.feedbackBox.style.backgroundColor = "color-mix(in srgb, var(--error) 10%, transparent)";
+        els.feedbackBox.style.backgroundColor = "var(--error-bg)";
         els.feedbackTitle.textContent = `✗ Incorrect — Réponse attendue : ${String.fromCharCode(65 + q.ans)}`;
         els.feedbackTitle.style.color = "var(--error)";
       }
@@ -454,8 +894,8 @@
       Object.entries(resultsByCat).forEach(([cat, stat]) => {
         const div = document.createElement("div");
         const ok = stat.ok === stat.total;
-        div.className = "flex items-center justify-between p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)]";
-        div.innerHTML = `<span class="font-medium">${cat}</span><span class="font-mono font-bold" style="color: ${ok ? "var(--success)" : "var(--warning)"}">${stat.ok} / ${stat.total}</span>`;
+        div.className = "breakdown-item";
+        div.innerHTML = `<span style="font-weight:600;">${cat}</span><span style="font-family:ui-monospace,monospace;font-weight:700;color:${ok ? "var(--success)" : "var(--warning)"};">${stat.ok} / ${stat.total}</span>`;
         els.summaryBreakdown.appendChild(div);
       });
     }
@@ -468,6 +908,7 @@
         showSummary();
       }
     };
+    els.modeSelect.onchange = startQuiz;
     els.restartBtn.onclick = startQuiz;
     els.summaryRestartBtn.onclick = startQuiz;
 
